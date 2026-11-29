@@ -213,9 +213,13 @@ $("bars").innerHTML=c.map((n,i)=>`
 $("marketResults").innerHTML=symbols.map(symbol=>{
 let d=histories[symbol];
 let r=rank(d);
+let t=liveTests[symbol];
+let rate=t.trials?100*t.hits/t.trials:0;
+
 return `<p><b>${names[symbol]}</b><br>
-Candidate: ${d.length>=REQUIRED?r.best.digit:"Collecting"} 
-<br>${d.length} ticks</p><hr>`;
+Candidate: ${d.length>=REQUIRED?r.best.digit:"Collecting"}<br>
+${d.length} ticks<br>
+Live test: ${rate.toFixed(1)}% (${t.hits}/${t.trials})</p><hr>`;
 }).join("");
 }
 
