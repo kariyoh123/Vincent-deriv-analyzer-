@@ -137,11 +137,35 @@ return {recent,best:scores[0]};
 
 function backtest(data){
 let hits=0,trials=0;
-for(let i=200;i<data.length;i++){
-let c=counts(data.slice(i-200,i));
-let best=c.indexOf(Math.max(...c));
-if(data[i]===best)hits++;
+let start=Math.max(REQUIRED,data.length-1000);
+
+for(let i=start;i<data.length;i+=5){
+let window=data.slice(Math.max(0,i-1000),i);
+let prediction=rank(window).best.digit;
+
+if(data[i]===prediction)hits++;
 trials++;
+}
+
+return {
+hits,
+trials,
+rate:trials?100*hits/trials:0
+};
+}
+
+function lowerBound95(hits,trials){
+if(!trials)return 0;
+
+let z=1.96;
+let p=hits/trials;
+let z2=z*z;
+let center=p+z2/(2*trials);
+let margin=z*Math.sqrt(
+(p*(1-p)+z2/(4*trials))/trials
+);
+
+return 100*(center-margin)/(1+z2/trials);
 }
 return {hits,trials,rate:trials?100*hits/trials:0};
 }
