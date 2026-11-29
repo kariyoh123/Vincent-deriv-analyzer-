@@ -147,13 +147,6 @@ if(data[i]===prediction)hits++;
 trials++;
 }
 
-return {
-hits,
-trials,
-rate:trials?100*hits/trials:0
-};
-}
-
 function lowerBound95(hits,trials){
 if(!trials)return 0;
 
