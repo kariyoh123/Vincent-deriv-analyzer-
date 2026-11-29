@@ -291,6 +291,18 @@ let d=digitFrom(t.quote,t.pip_size??pipSizes[s]??2);
 if(!loaded[s]){
 buffers[s].push(d);
 }else{
+let previous=histories[s];
+
+if(previous.length>=REQUIRED){
+let prediction=rank(previous).best.digit;
+let test=liveTests[s];
+
+test.trials++;
+test.hits+=prediction===d?1:0;
+test.lastPrediction=prediction;
+test.lastActual=d;
+}
+
 add(s,d);
 }
 render();
