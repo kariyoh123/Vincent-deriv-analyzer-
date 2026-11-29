@@ -86,6 +86,7 @@ R_100:"Volatility 100"
 };
 
 const histories=Object.fromEntries(symbols.map(s=>[s,[]]));
+const liveTests=Object.fromEntries(symbols.map(s=>[s,{trials:0,hits:0,lastPrediction:null,lastActual:null}]));
 const loaded={};
 const buffers=Object.fromEntries(symbols.map(s=>[s,[]]));
 const pipSizes={};
