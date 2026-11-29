@@ -184,16 +184,24 @@ $("topRate").textContent=ready?
 (result.recent[candidate]/Math.min(200,data.length)*100).toFixed(1)+"%":"—";
 
 let test=backtest(data);
+let live=liveTests[s];
+let liveRate=live.trials?100*live.hits/live.trials:0;
+let liveLower=lowerBound95(live.hits,live.trials);
+let advantage=live.trials>=100&&liveLower>10;
 
 $("signal").textContent=!ready?
 "COLLECTING DATA":
-test.trials&&test.rate>10?
-"ABOVE 10% BASELINE — TEST FURTHER":
+advantage?
+"LIVE TEST SHOWS EVIDENCE ABOVE 10% BASELINE":
 "NO DEMONSTRATED ADVANTAGE";
 
+$("liveAccuracy").textContent=live.trials?
+liveRate.toFixed(1)+"% correct ("+live.hits+"/"+live.trials+") · 95% lower bound "+liveLower.toFixed(1)+"%":
+"Waiting for new live ticks · 0 tests";
+
 $("explain").textContent=ready?
-"Digit "+candidate+" is the current statistical candidate. Historical backtest: "+test.rate.toFixed(1)+"% across "+test.trials+" trials. This is not a guaranteed winning digit.":
-"Collecting live ticks. At least 200 ticks are needed.";
+"Candidate "+candidate+". Historical walk-forward check: "+test.rate.toFixed(1)+"% across "+test.trials+" sampled tests. Live forward test: "+liveRate.toFixed(1)+"% across "+live.trials+" tests. A candidate is only flagged after at least 100 live tests and a 95% lower confidence bound above the 10% baseline. No result guarantees the next digit.":
+"Collecting live ticks. At least 200 ticks are needed before testing candidates.";
 
 let c=counts(data);
 $("bars").innerHTML=c.map((n,i)=>`
